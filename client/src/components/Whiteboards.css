@@ -1,0 +1,95 @@
+.whiteboard-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%; /* Changed from max-width to width */
+  margin: 0 auto;
+  padding: 20px;
+  box-sizing: border-box; /* Include padding in width calculation */
+}
+
+.room-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.room-form input {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  min-width: 300px;
+  font-size: 16px;
+  width: 100%; /* Make input full width */
+}
+
+.room-form button {
+  padding: 8px 15px;
+  background: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.room-form button:disabled {
+  background: #cccccc;
+}
+
+.whiteboard-toolbar {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background: #f5f5f5;
+  border-radius: 4px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.whiteboard-toolbar button {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 5px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.whiteboard-toolbar button.active {
+  background: #e0e0e0;
+}
+
+.whiteboard-toolbar button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: white;
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+}
+
+.whiteboard-canvas {
+  width: 100%;
+  height: 70vh; /* Use viewport height for responsive sizing */
+  border: 1px solid #ccc;
+  display: block;
+  background: white;
+}
+
+/* @media (min-width: 1280px) {
+  .whiteboard-container {
+    max-width: 1200px; 
+  }
+  .whiteboard-canvas {
+    max-height: 800px; 
+  }
+} */

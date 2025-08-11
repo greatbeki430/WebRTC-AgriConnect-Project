@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import PropTypes from "prop-types";
 
 const UserList = ({
   users = [],
@@ -13,29 +14,29 @@ const UserList = ({
 
   return (
     <div className="user-list">
-      {users && users.length > 0 ? (
+      {users?.length > 0 ? (
         users.map(user => {
-          // Add null/undefined check for user object
-          if (!user || !user._id) return null;
+          if (!user?._id) return null;
 
-          const userName = user.fullName || user.name || "Unknown User";
+          const userName = user.fullName || user.name || t("chat.unknownUser");
           const userRole = user.role || "user";
           const isTyping = typingUsers.includes(user._id);
-          const isCurrentUser = currentUser && user._id === currentUser._id;
+          const isCurrentUser = currentUser?._id === user._id;
 
-          const canStartPrivateChat =
-            // !isCurrentUser &&
-            // currentUser && // Add check for currentUser existence
-            // ((currentUser.role === "farmer" && user.role === "expert") ||
-            //   (currentUser.role === "expert" && user.role === "farmer"));
+          // Enhanced private chat eligibility check
+        const canStartPrivateChat =
+          !isCurrentUser &&
+          user?.role &&
+          currentUser?.role &&
+          ((currentUser.role === "farmer" && user.role === "expert") ||
+            (currentUser.role === "expert" && user.role === "farmer"));
 
-            user &&
-            currentUser &&
-            !isCurrentUser &&
-            user.role &&
-            currentUser.role &&
-            ((currentUser.role === "farmer" && user.role === "expert") ||
-              (currentUser.role === "expert" && user.role === "farmer"));
+        // Debug: Log visibility logic
+        console.log(
+          `User ${user._id} [${user.role}] - Button ${
+            canStartPrivateChat ? "VISIBLE" : "HIDDEN"
+          }`
+        );
 
           return (
             <div
@@ -56,10 +57,10 @@ const UserList = ({
                   }}
                 />
                 {isTyping && (
-                  <div className="typing-animation">
-                    <span></span>
-                    <span></span>
-                    <span></span>
+                  <div className="typing-indicator">
+                    <span>●</span>
+                    <span>●</span>
+                    <span>●</span>
                   </div>
                 )}
               </div>
@@ -67,7 +68,9 @@ const UserList = ({
                 <div className="user-name-line">
                   <span className="user-name" title={userName}>
                     {userName}
-                    {isCurrentUser && <span className="you-badge"> (You)</span>}
+                    {isCurrentUser && (
+                      <span className="you-badge"> ({t("chat.you")})</span>
+                    )}
                   </span>
                 </div>
                 <div className="user-meta">
@@ -95,6 +98,13 @@ const UserList = ({
       )}
     </div>
   );
+};
+
+UserList.propTypes = {
+  users: PropTypes.array,
+  typingUsers: PropTypes.array,
+  currentUser: PropTypes.object.isRequired,
+  startPrivateChat: PropTypes.func.isRequired,
 };
 
 export default UserList;

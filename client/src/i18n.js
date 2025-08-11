@@ -55,6 +55,7 @@ const resources = {
       "chat.noUserError": "Please log in to join a room or send messages",
       "chat.joinRoomError": "Failed to join room. Please try again.",
       "chat.sendMessageError": "Failed to send message. Please try again.",
+      "chat.you":"You",
 
       // Add these new chat translations within the existing translation namespace
       "chat.activeUsers": "Active Users",
@@ -80,12 +81,16 @@ const resources = {
       "chat.registering": "Registering...",
       "chat.hidePassword": "Hide password",
       "chat.showPassword": "Show password",
+      "chat.onlineUsers": "Online Users",
 
       // New auth translations
       "auth.registering": "Registering...",
       "auth.loggingIn": "Logging in...",
       "auth.loginError": "Login failed",
       "auth.registerError": "Registration failed",
+      "auth.cropsInvalidFormat": "Please enter valid crops separated by commas",
+      "auth.cropsEmpty": "Please enter at least one crop",
+      "auth.cropsInvalidCharacters": "Crop names contain invalid characters",
 
       // New whiteboard translations
       "whiteboard.saveSuccess": "Whiteboard saved successfully",
@@ -210,12 +215,16 @@ const resources = {
       "chat.registering": "በምዝገባ ላይ...",
       "chat.hidePassword": "የይለፍ ቃል ደብቅ",
       "chat.showPassword": "የይለፍ ቃል አሳይ",
+      "chat.onlineUsers": "Online Users",
 
       // New auth translations
       "auth.registering": "በምዝገባ ላይ...",
       "auth.loggingIn": "በመግባት ላይ...",
       "auth.loginError": "መግባት አልተሳካም",
       "auth.registerError": "ምዝገባ አልተሳካም",
+      "auth.cropsInvalidFormat": "እባክዎ ትክክለኛ ተክሎችን በነጠላ ሰረዝ ለይተው ያስገቡ",
+      "auth.cropsEmpty": "እባክዎ ቢያንስ አንድ ተክል ያስገቡ",
+      "auth.cropsInvalidCharacters": "የተክል ስሞች ትክክል ያልሆኑ ቁምፊዎችን ይዘዋል",
 
       // New whiteboard translations
       "whiteboard.saveSuccess": "ሰሌዳ በተሳካ ሁኔታ ተቀምጧል",
@@ -363,12 +372,18 @@ const resources = {
       "chat.registering": "Galmeeffachuu keessaa...",
       "chat.hidePassword": "Jecha iccitii dhoksuu",
       "chat.showPassword": "Jecha iccitii agarsiisuu",
+      "chat.onlineUsers": "Online Users",
 
       // New auth translations
       "auth.registering": "Galmeeffachuu keessaa...",
       "auth.loggingIn": "Seenuu keessaa...",
       "auth.loginError": "Seenuu hin dandeenye",
       "auth.registerError": "Galmeeffachuu hin dandeenye",
+      "auth.cropsInvalidFormat":
+        "Maaloo qonnaawwan sirrii comma'n walitti qooduun galchi",
+      "auth.cropsEmpty": "Maaloo qonnaa tokko ykn isaa ol galchi",
+      "auth.cropsInvalidCharacters":
+        "Maqaan qonnaa kana keessatti mallattoo hin taane jira",
 
       // New app translations
       "app.sessionExpired": "Yeroo keessan xumure. Mee irra deebi'aa seenu.",

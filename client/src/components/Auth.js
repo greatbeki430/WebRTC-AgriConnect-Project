@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "./AuthContext";
@@ -17,6 +17,19 @@ const Auth = ({ isRegisterMode = false }) => {
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [cropsError, setCropsError] = useState("");
+
+  // Add this effect
+  useEffect(() => {
+    if (isRegisterMode && formData.crops) {
+      if (formData.crops.match(/^-+$/)) {
+        setCropsError(t("auth.cropsInvalidCharacters"));
+      } else {
+        setCropsError("");
+      }
+    }
+  }, [formData.crops, isRegisterMode, t]);
+
   const navigate = useNavigate();
 
   const handleChange = e => {
@@ -27,16 +40,79 @@ const Auth = ({ isRegisterMode = false }) => {
     }));
   };
 
+  const validateForm = () => {
+    if (isRegisterMode) {
+      // Validate crops
+      if (!formData.crops || formData.crops.trim() === "") {
+        setError(t("auth.cropsEmpty"));
+        return false;
+      }
+
+      if (formData.crops.match(/^-+$/)) {
+        setError(t("auth.cropsInvalidCharacters"));
+        return false;
+      }
+
+      const cropsArray = formData.crops
+        .split(",")
+        .map(c => c.trim())
+        .filter(c => c !== "");
+      if (cropsArray.length === 0) {
+        setError(t("auth.cropsInvalidFormat"));
+        return false;
+      }
+    }
+    return true;
+  };
+
+  // const handleSubmit = async e => {
+  //   e.preventDefault();
+  //   setError("");
+  //   setIsSubmitting(true);
+
+  //   try {
+  //     if (isRegisterMode) {
+  //       await register({
+  //         ...formData,
+  //         crops: formData.crops.split(",").map(crop => crop.trim()),
+  //       });
+  //       navigate("/login", {
+  //         state: { registrationSuccess: true },
+  //       });
+  //     } else {
+  //       await login({
+  //         email: formData.email,
+  //         password: formData.password,
+  //       });
+  //       navigate("/app");
+  //     }
+  //   } catch (err) {
+  //     setError(
+  //       err.response?.data?.message ||
+  //         err.message ||
+  //         t(isRegisterMode ? "auth.registerError" : "auth.loginError")
+  //     );
+  //   } finally {
+  //     setIsSubmitting(false);
+  //   }
+  // };
+
   const handleSubmit = async e => {
     e.preventDefault();
     setError("");
+
+    // Validate form before submission
+    if (!validateForm()) {
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
       if (isRegisterMode) {
         await register({
           ...formData,
-          crops: formData.crops.split(",").map(crop => crop.trim()),
+          crops: formData.crops, // Let AuthContext handle the splitting
         });
         navigate("/login", {
           state: { registrationSuccess: true },
@@ -49,11 +125,8 @@ const Auth = ({ isRegisterMode = false }) => {
         navigate("/app");
       }
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          err.message ||
-          t(isRegisterMode ? "auth.registerError" : "auth.loginError")
-      );
+      // Error will be shown via the notification system from AuthContext
+      console.error("Auth error:", err);
     } finally {
       setIsSubmitting(false);
     }
@@ -68,13 +141,11 @@ const Auth = ({ isRegisterMode = false }) => {
       <h2 className="text-2xl font-semibold text-center mb-4">
         {isRegisterMode ? t("auth.register") : t("auth.login")}
       </h2>
-
       {error && (
         <div className="mb-4 p-3 bg-red-100 text-red-700 rounded text-sm">
-          {error}
+          {error.startsWith("auth.") ? t(error) : error}
         </div>
       )}
-
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Email Field */}
         <input
@@ -164,26 +235,37 @@ const Auth = ({ isRegisterMode = false }) => {
             />
 
             {/* Location Field */}
-            <input
-              type="text"
-              name="location"
-              value={formData.location}
-              onChange={handleChange}
-              placeholder={t("auth.locationPlaceholder")}
-              className="border p-2 w-full rounded focus:ring-2 focus:ring-green-500 focus:border-transparent"
-              required
-              autoComplete="address-level2"
-            />
+            <div className="mb-4">
+              <input
+                type="text"
+                name="crops"
+                value={formData.crops}
+                onChange={handleChange}
+                placeholder={t("auth.cropsPlaceholder") + " (comma separated)"}
+                className={`border p-2 w-full rounded focus:ring-2 ${
+                  cropsError
+                    ? "border-red-500 focus:ring-red-500"
+                    : "focus:ring-green-500"
+                } focus:border-transparent`}
+              />
+              {cropsError && (
+                <p className="text-red-500 text-xs mt-1">{cropsError}</p>
+              )}
+            </div>
 
             {/* Crops Field */}
-            <input
+            {/* <input
               type="text"
               name="crops"
               value={formData.crops}
               onChange={handleChange}
               placeholder={t("auth.cropsPlaceholder") + " (comma separated)"}
-              className="border p-2 w-full rounded focus:ring-2 focus:ring-green-500 focus:border-transparent"
-            />
+              className={`border p-2 w-full rounded focus:ring-2 ${
+                cropsError
+                  ? "border-red-500 focus:ring-red-500"
+                  : "focus:ring-green-500"
+              } focus:border-transparent`}
+            /> */}
 
             {/* Role Field */}
             <select
@@ -236,7 +318,6 @@ const Auth = ({ isRegisterMode = false }) => {
           )}
         </button>
       </form>
-
       <p className="text-center mt-4 text-gray-600">
         {isRegisterMode ? t("auth.haveAccount") : t("auth.noAccount")}
         <Link

@@ -1,11 +1,13 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useNotification } from "./NotificationContext";
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
+  const { t } = useTranslation();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
@@ -61,6 +63,27 @@ export const AuthProvider = ({ children }) => {
 
   const register = async userData => {
     try {
+      // Validate crops before sending to API
+      if (!userData.crops || userData.crops.trim() === "") {
+        throw new Error("auth.cropsEmpty");
+      }
+
+      // Check if crops only contains dashes or invalid characters
+      if (userData.crops.match(/^-+$/)) {
+        throw new Error("auth.cropsInvalidCharacters");
+      }
+
+      const cropsArray =
+        typeof userData.crops === "string"
+          ? userData.crops
+              .split(",")
+              .map(c => c.trim())
+              .filter(c => c !== "")
+          : [];
+
+      if (cropsArray.length === 0) {
+        throw new Error("auth.cropsInvalidFormat");
+      }
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/api/auth/register`,
         {
@@ -73,7 +96,10 @@ export const AuthProvider = ({ children }) => {
       showNotification("Registration successful", "success");
       return response.data;
     } catch (error) {
-      const message = error.response?.data?.message || "Registration failed";
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        t("auth.registerError");
       showNotification(message, "error");
       throw error;
     }

@@ -70,3 +70,26 @@ export const disconnectSocket = () => {
     console.log("Socket disconnected and reset");
   }
 };
+// socket.js - Add these new exports
+export const requestPrivateChatButton = roomId => {
+  if (!socket) throw new Error("Socket not initialized");
+  return new Promise((resolve, reject) => {
+    socket.emit("request-private-chat-button", { roomId }, response => {
+      if (response.error) {
+        reject(new Error(response.error));
+      } else {
+        resolve(response);
+      }
+    });
+  });
+};
+
+export const listenForPrivateChatButtons = (callback) => {
+  if (!socket) throw new Error("Socket not initialized");
+  socket.on('update-private-chat-buttons', callback);
+  return () => socket.off('update-private-chat-buttons', callback);
+};
+
+export const stopListeningForPrivateChatButtons = () => {
+  if (socket) socket.off('update-private-chat-buttons');
+};
